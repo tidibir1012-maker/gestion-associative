@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Présentation — Assolia, gestion associative</title>
+  <style>
+    :root { color-scheme: dark; font-family: "DM Sans", "Liberation Sans", Arial, sans-serif; background: #101c1a; color: #f3f7f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(ellipse at 70% 10%, #1b4035 0, #101c1a 56%); }
+    .deck { width: min(94vw, 1280px); }
+    .slide { display: none; position: relative; min-height: min(72vh, 720px); aspect-ratio: 16 / 9; overflow: hidden; padding: 7% 8%; border: 1px solid #ffffff14; border-radius: 22px; background: linear-gradient(140deg, #1d302b, #17241f 65%, #1e342d); box-shadow: 0 32px 90px #0007; flex-direction: column; justify-content: center; }
+    .slide.active { display: flex; }
+    .slide::after { content: ""; position: absolute; width: 330px; height: 330px; right: -80px; bottom: -180px; border: 1px solid #7bb79d2c; border-radius: 50%; box-shadow: 0 0 0 36px #7bb79d08, 0 0 0 72px #7bb79d06; pointer-events: none; }
+    .cover { background: linear-gradient(125deg, #1e5845 0%, #142820 62%, #101c1a 100%); }
+    .closing { background: linear-gradient(125deg, #17382e, #12201c 75%); }
+    .kicker { margin-bottom: 18px; color: #8bd1ae; font-size: clamp(11px, 1.1vw, 15px); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { max-width: 900px; margin: 0 0 22px; font-size: clamp(36px, 6vw, 76px); line-height: 1.05; letter-spacing: -.05em; }
+    h2 { margin: 0 0 25px; font-size: clamp(28px, 4vw, 48px); line-height: 1.1; letter-spacing: -.04em; }
+    h3 { margin: 0 0 12px; color: #e7f2eb; font-size: clamp(16px, 1.8vw, 23px); }
+    p { max-width: 880px; color: #bdcec4; font-size: clamp(15px, 1.65vw, 21px); line-height: 1.5; }
+    .subtitle { max-width: 770px; margin: 0; font-size: clamp(18px, 2.2vw, 28px); }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 40px; color: #d6e5dc; font-size: 15px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 38px; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #63bd91; color: #15362a; font-size: 25px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { padding: 20px; border: 1px solid #ffffff18; border-radius: 14px; background: #ffffff08; }
+    .card p { margin: 8px 0 0; font-size: clamp(13px, 1.25vw, 17px); }
+    .tag { display: inline-block; margin: 4px 5px 4px 0; padding: 8px 12px; border: 1px solid #85c7a34b; border-radius: 999px; color: #c9edda; background: #55a47c16; font-size: 14px; }
+    .stat { color: #89d3aa; font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -.05em; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 10px; }
+    .step { padding: 11px 14px; border: 1px solid #ffffff1b; border-radius: 10px; background: #ffffff09; color: #e5eee8; font-size: clamp(12px, 1.2vw, 16px); }
+    .chevron { color: #82cba2; font-size: 22px; }
+    .diagram { margin: 5px 0 0; padding: 20px; border: 1px solid #ffffff1b; border-radius: 14px; background: #0c1714a6; color: #cde7d7; font: clamp(11px, 1.25vw, 16px)/1.6 "Liberation Mono", monospace; white-space: pre-wrap; }
+    ul { margin: 8px 0 0; padding-left: 1.15em; color: #c6d5cc; font-size: clamp(14px, 1.45vw, 19px); line-height: 1.55; }
+    li { margin-bottom: 7px; }
+    .accent { color: #96dfb5; font-weight: 700; }
+    .slide-foot { position: absolute; right: 8%; bottom: 5%; left: 8%; display: flex; justify-content: space-between; color: #89a198; font-size: 12px; letter-spacing: .04em; }
+    .controls { display: flex; align-items: center; justify-content: center; gap: 15px; padding: 18px 0 0; color: #9dafa5; font-size: 13px; }
+    .controls button { min-width: 38px; height: 34px; border: 1px solid #ffffff24; border-radius: 9px; background: #ffffff0b; color: #e8f1eb; font-size: 16px; cursor: pointer; }
+    .controls button:hover { background: #ffffff18; }
+    #counter { min-width: 55px; text-align: center; }
+    @media (max-width: 650px) {
+      body { display: block; padding: 12px; }
+      .deck { width: 100%; }
+      .slide { min-height: 75vh; aspect-ratio: auto; padding: 9% 7%; border-radius: 16px; }
+      .grid-2,.grid-3 { grid-template-columns: 1fr; gap: 9px; }
+      .card { padding: 13px; }
+      .slide-foot { bottom: 3%; }
+    }
+    @page { size: landscape; margin: 0; }
+    @media print {
+      :root { color-scheme: light; }
+      body { display: block; min-height: 0; background: white; }
+      .deck { width: 100%; }
+      .slide,.slide.active { display: flex !important; width: 297mm; height: 210mm; min-height: 0; aspect-ratio: auto; padding: 20mm 23mm; border: 0; border-radius: 0; box-shadow: none; page-break-after: always; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .slide:last-of-type { page-break-after: auto; break-after: auto; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Présentation du projet Assolia">
+    <section class="slide cover active" aria-label="Diapositive 1">
+      <div class="brand"><span class="brand-mark">a.</span> assolia</div>
+      <div class="kicker">Projet 27 · Gestion associative</div>
+      <h1>Une association mieux organisée, au même endroit.</h1>
+      <p class="subtitle">Membres, cotisations, activités et finances : un prototype React pour suivre les opérations sans recharger la page.</p>
+      <div class="meta"><span>MAHAMAT MORE TIDIBIR</span><span>Décembre 2026</span><span>React · Vite · React Router</span></div>
+      <div class="slide-foot"><span>PRÉSENTATION DU PROJET</span><span>01</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 2">
+      <div class="kicker">01 · Le besoin</div>
+      <h2>Pourquoi centraliser la gestion ?</h2>
+      <div class="grid-2">
+        <article class="card"><h3>Avant</h3><ul><li>Informations dispersées dans plusieurs fichiers.</li><li>Relances de cotisations difficiles à suivre.</li><li>Bilan financier recalculé manuellement.</li></ul></article>
+        <article class="card"><h3>Avec Assolia</h3><ul><li>Une source de données par domaine.</li><li>Impayés et prochains événements visibles.</li><li>Indicateurs recalculés immédiatement.</li></ul></article>
+      </div>
+      <div class="slide-foot"><span>Objectif : simplifier le quotidien du gestionnaire</span><span>02</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 3">
+      <div class="kicker">02 · Utilisateur et règles</div>
+      <h2>Conçu pour le responsable associatif</h2>
+      <p>Le prototype n’implémente pas de compte réel. Le gestionnaire maintient les adhérents et les opérations ; les adhérents sont des données métier fictives.</p>
+      <div class="flow">
+        <span class="step">Responsable</span><span class="chevron">→</span>
+        <span class="step">Membres</span><span class="chevron">→</span>
+        <span class="step">Cotisations</span><span class="chevron">→</span>
+        <span class="step">Suivi des impayés</span>
+      </div>
+      <div class="grid-3" style="margin-top:22px">
+        <article class="card"><h3>Identifiants</h3><p>Chaque enregistrement a un identifiant unique.</p></article>
+        <article class="card"><h3>Relation</h3><p>Une cotisation référence un membre existant.</p></article>
+        <article class="card"><h3>Intégrité</h3><p>Impossible de supprimer un membre encore lié.</p></article>
+      </div>
+      <div class="slide-foot"><span>Règles explicites, erreurs visibles</span><span>03</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 4">
+      <div class="kicker">03 · Modèle de données</div>
+      <h2>Quatre objets métier, une relation contrôlée</h2>
+      <div class="diagram">Member (id, name, email, phone, role, joinedAt)
+   1 ─────────────────────────── 0..*
+Due (id, memberId, year, amount, dueDate, status, paidDate)
+
+Activity (id, title, category, date, time, location, status)
+Transaction (id, label, type, category, date, amount)</div>
+      <p><span class="accent">memberId → Member.id</span> : la relation est validée avant la création et protégée avant la suppression. Les données de démonstration sont dans <code>public/data/seed.json</code>.</p>
+      <div class="slide-foot"><span>10 membres · 10 cotisations · 4 activités · 8 transactions</span><span>04</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 5">
+      <div class="kicker">04 · Parcours de l’application</div>
+      <h2>Cinq écrans, navigation sans rechargement</h2>
+      <div class="grid-2">
+        <article class="card"><h3>Vue d’ensemble</h3><p>Indicateurs, impayés, activités à venir et transactions récentes.</p></article>
+        <article class="card"><h3>Membres</h3><p>Recherche, adhésion, modification et export CSV.</p></article>
+        <article class="card"><h3>Cotisations</h3><p>Échéances, paiements et montants à recouvrer.</p></article>
+        <article class="card"><h3>Activités & finances</h3><p>Événements planifiés, recettes, dépenses et solde net.</p></article>
+      </div>
+      <div class="slide-foot"><span>React Router · interface responsive</span><span>05</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 6">
+      <div class="kicker">05 · Architecture technique</div>
+      <h2>React côté client, données persistées localement</h2>
+      <div class="flow">
+        <span class="step">seed.json</span><span class="chevron">→</span>
+        <span class="step">Fetch / service</span><span class="chevron">→</span>
+        <span class="step">Context API</span><span class="chevron">→</span>
+        <span class="step">Pages React</span><span class="chevron">→</span>
+        <span class="step">localStorage</span>
+      </div>
+      <ul style="margin-top:23px">
+        <li><span class="accent">useState / useEffect</span> : données et cycle de chargement.</li>
+        <li><span class="accent">useMemo</span> : index membre et recherche filtrée.</li>
+        <li><span class="accent">useRef</span> : focus recherche avec Ctrl/⌘ K.</li>
+        <li><span class="accent">Member</span> : modèle et contrôle d’e-mail en doublon.</li>
+      </ul>
+      <div class="slide-foot"><span>Pas d’API distante ni d’authentification simulée</span><span>06</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 7">
+      <div class="kicker">06 · Démonstration fonctionnelle</div>
+      <h2>Un parcours métier complet</h2>
+      <div class="flow">
+        <span class="step">Ajouter un membre</span><span class="chevron">→</span>
+        <span class="step">Créer sa cotisation</span><span class="chevron">→</span>
+        <span class="step">Enregistrer le paiement</span><span class="chevron">→</span>
+        <span class="step">Voir le bilan</span>
+      </div>
+      <div class="grid-2" style="margin-top:25px">
+        <article class="card"><h3>Validation</h3><p>Courriel unique, champs requis, doublon membre/exercice refusé.</p></article>
+        <article class="card"><h3>Protection</h3><p>La suppression d’un membre relié à une cotisation est bloquée avec explication.</p></article>
+        <article class="card"><h3>Export</h3><p>Listes CSV des membres, cotisations, activités et transactions.</p></article>
+        <article class="card"><h3>Continuité</h3><p>Les modifications persistent après rechargement du navigateur.</p></article>
+      </div>
+      <div class="slide-foot"><span>Les listes et indicateurs se mettent à jour sans rechargement</span><span>07</span></div>
+    </section>
+
+    <section class="slide" aria-label="Diapositive 8">
+      <div class="kicker">07 · Résultats de validation</div>
+      <h2>Vérifications effectuées</h2>
+      <div class="grid-3">
+        <article class="card"><div class="stat">5/5</div><h3>Routes affichées</h3><p>Vue d’ensemble, membres, cotisations, activités et finances.</p></article>
+        <article class="card"><div class="stat">390 px</div><h3>Mobile contrôlé</h3><p>Aucun débordement horizontal constaté sur les cinq écrans.</p></article>
+        <article class="card"><div class="stat">OK</div><h3>Build & lint</h3><p><code>npm run build</code> et <code>npm run lint</code> passent.</p></article>
+      </div>
+      <p style="margin-top:24px">Parcours navigateur vérifiés : création d’un membre, persistance, rejet d’un courriel dupliqué, création et paiement d’une cotisation, protection de la relation membre-cotisation.</p>
+      <div class="slide-foot"><span>Tests manuels de démonstration</span><span>08</span></div>
+    </section>
+
+    <section class="slide closing" aria-label="Diapositive 9">
+      <div class="kicker">08 · Conclusion</div>
+      <h2>Un prototype complet pour les opérations essentielles</h2>
+      <p>Assolia montre comment React peut centraliser les données associatives, guider les actions de gestion et fournir un suivi instantané, avec une expérience adaptée au téléphone.</p>
+      <div class="grid-2" style="margin-top:20px">
+        <article class="card"><h3>À retenir</h3><p>Données fictives, règles métier visibles, navigation fluide et sauvegarde locale.</p></article>
+        <article class="card"><h3>Suite possible</h3><p>API sécurisée, comptes utilisateurs, synchronisation et tests automatisés.</p></article>
+      </div>
+      <p class="accent" style="margin-top:25px">Merci — Questions ?</p>
+      <div class="slide-foot"><span>MAHAMAT MORE TIDIBIR · PROJET 27</span><span>09</span></div>
+    </section>
+
+    <nav class="controls" aria-label="Commandes de présentation">
+      <button id="previous" type="button" aria-label="Diapositive précédente">←</button>
+      <span id="counter" aria-live="polite">1 / 9</span>
+      <button id="next" type="button" aria-label="Diapositive suivante">→</button>
+      <span>Flèches du clavier · Espace · Home / End</span>
+    </nav>
+  </main>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')]
+    const counter = document.querySelector('#counter')
+    let activeSlide = 0
+
+    function showSlide(index) {
+      activeSlide = Math.max(0, Math.min(index, slides.length - 1))
+      slides.forEach((slide, position) => {
+        slide.classList.toggle('active', position === activeSlide)
+        slide.setAttribute('aria-hidden', String(position !== activeSlide))
+      })
+      counter.textContent = `${activeSlide + 1} / ${slides.length}`
+    }
+
+    document.querySelector('#previous').addEventListener('click', () => showSlide(activeSlide - 1))
+    document.querySelector('#next').addEventListener('click', () => showSlide(activeSlide + 1))
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'PageDown') showSlide(activeSlide + 1)
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') showSlide(activeSlide - 1)
+      if (event.key === 'Home') showSlide(0)
+      if (event.key === 'End') showSlide(slides.length - 1)
+    })
+    showSlide(0)
+  </script>
+</body>
+</html>

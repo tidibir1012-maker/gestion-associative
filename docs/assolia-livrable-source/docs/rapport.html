@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Rapport de projet — Assolia</title>
+  <style>
+    @page { size: A4; margin: 16mm 17mm 17mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #233238; font: 10pt/1.42 "Liberation Sans", Arial, sans-serif; }
+    .page { position: relative; min-height: 263mm; page-break-after: always; break-after: page; padding-bottom: 12mm; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .topline { padding-bottom: 5mm; margin-bottom: 8mm; border-bottom: 1px solid #dce8e2; color: #32816a; font-size: 8pt; font-weight: bold; letter-spacing: 1.1pt; text-transform: uppercase; }
+    .folio { position: absolute; right: 0; bottom: 0; color: #82918b; font-size: 8pt; }
+    h1,h2,h3 { color: #20362f; font-family: "Liberation Sans", Arial, sans-serif; }
+    h1 { margin: 0 0 6mm; font-size: 26pt; line-height: 1.14; }
+    h2 { margin: 0 0 4mm; font-size: 17pt; }
+    h3 { margin: 5mm 0 2mm; font-size: 11pt; }
+    p { margin: 0 0 3mm; }
+    ul,ol { margin: 2mm 0 4mm; padding-left: 7mm; }
+    li { margin: 0 0 1.6mm; }
+    .eyebrow { color: #32816a; font-size: 9pt; font-weight: bold; letter-spacing: 1.3pt; text-transform: uppercase; }
+    .muted { color: #72817c; }
+    .cover { display: flex; flex-direction: column; justify-content: center; padding: 18mm 12mm; }
+    .cover .brand { display: inline-block; margin-bottom: 18mm; color: #fff; background: #287e66; border-radius: 12px; padding: 9px 14px; font-size: 21pt; font-weight: bold; }
+    .cover h1 { max-width: 150mm; font-size: 31pt; }
+    .cover .subtitle { max-width: 145mm; margin: 0 0 17mm; color: #60716b; font-size: 15pt; line-height: 1.45; }
+    .cover-card { width: 125mm; padding: 8mm; border-left: 4px solid #32816a; background: #f2f7f4; }
+    .cover-card p { margin: 1.5mm 0; }
+    .cover-footer { margin-top: 25mm; color: #81908a; font-size: 9pt; }
+    .callout { margin: 4mm 0; padding: 4mm 5mm; border-left: 3px solid #32816a; background: #f1f7f4; }
+    .note { color: #687972; font-size: 9pt; }
+    table { width: 100%; margin: 3mm 0 5mm; border-collapse: collapse; font-size: 9pt; }
+    th { padding: 2.5mm; color: white; background: #2d7964; text-align: left; }
+    td { padding: 2.2mm 2.5mm; border-bottom: 1px solid #dfe8e3; vertical-align: top; }
+    tr:nth-child(even) td { background: #f6f9f7; }
+    code { color: #24644f; font-family: "Liberation Mono", monospace; font-size: 9pt; }
+    .diagram { margin: 4mm 0; padding: 4mm; border: 1px solid #dce8e2; border-radius: 3mm; background: #f8fbf9; color: #29473d; font: 9pt/1.55 "Liberation Mono", monospace; white-space: pre-wrap; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .box { padding: 4mm; border: 1px solid #dce8e2; border-radius: 2mm; }
+    .box h3 { margin-top: 0; }
+    .big-number { color: #287e66; font-size: 23pt; font-weight: bold; }
+    .small { font-size: 8.5pt; }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div class="brand">assolia</div>
+    <div class="eyebrow">Projet 27 — Gestion associative</div>
+    <h1>Conception et réalisation d’une application React</h1>
+    <p class="subtitle">Centraliser les membres, les cotisations, les activités et le suivi financier d’une association, sans rechargement de page.</p>
+    <div class="cover-card">
+      <p><strong>Étudiant :</strong> MAHAMAT MORE TIDIBIR</p>
+      <p><strong>Application :</strong> Assolia</p>
+      <p><strong>Technologies :</strong> React, Vite, React Router</p>
+      <p><strong>Année :</strong> 2026</p>
+    </div>
+    <p class="cover-footer">Rapport de réalisation — prototype front-end à données fictives</p>
+    <div class="folio">Projet 27 · Rapport</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Assolia · Rapport de projet</div>
+    <h2>1. Résumé et objectifs</h2>
+    <p>Les associations gèrent souvent leurs adhérents, les cotisations, les activités et les mouvements financiers dans des fichiers séparés. Cette fragmentation rend le suivi quotidien plus difficile : une cotisation impayée peut passer inaperçue, les informations des membres sont dupliquées et le bilan de trésorerie demande des calculs manuels.</p>
+    <p>Assolia est un prototype d’application monopage qui regroupe ces informations dans une interface unique. Le responsable de l’association peut consulter une vue d’ensemble, rechercher les membres, enregistrer une adhésion, suivre les cotisations payées ou en attente, planifier une activité et saisir une recette ou une dépense. Les changements d’état sont immédiatement visibles sans recharger la page.</p>
+    <h3>Objectifs du projet</h3>
+    <ul>
+      <li>Concevoir une interface claire et adaptée à un écran d’ordinateur comme à un téléphone.</li>
+      <li>Définir des enregistrements à identifiant unique et relier les cotisations aux membres.</li>
+      <li>Mettre en œuvre les opérations de création, consultation, modification et suppression utiles.</li>
+      <li>Calculer des indicateurs à partir des données et exporter les listes en CSV.</li>
+      <li>Charger un jeu de données JSON avec Fetch et conserver les modifications dans le navigateur.</li>
+    </ul>
+    <div class="callout"><strong>Résultat :</strong> cinq routes React, un jeu de démonstration fictif, une interface responsive et des opérations métier validées côté client.</div>
+    <p class="note">Périmètre : prototype pédagogique front-end. Une API distante et une authentification réelle ne sont pas nécessaires pour démontrer les exigences et ne sont donc pas simulées comme des services sécurisés.</p>
+    <div class="folio">2 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Analyse · Besoins et utilisateurs</div>
+    <h2>2. Analyse du besoin</h2>
+    <h3>Utilisateurs concernés</h3>
+    <table>
+      <thead><tr><th>Profil</th><th>Besoin</th><th>Fonctions associées</th></tr></thead>
+      <tbody>
+        <tr><td>Responsable associatif</td><td>Garder une vue fiable sur l’activité et les comptes.</td><td>Tableau de bord, opérations, exports.</td></tr>
+        <tr><td>Secrétaire / gestionnaire</td><td>Maintenir les inscriptions et les coordonnées.</td><td>Recherche, ajout, modification et suivi des membres.</td></tr>
+        <tr><td>Trésorier</td><td>Identifier les impayés et suivre les entrées/sorties.</td><td>Cotisations, transactions, bilan.</td></tr>
+        <tr><td>Adhérent</td><td>Être représenté par une fiche et un historique de cotisations.</td><td>Fiche membre et enregistrements liés.</td></tr>
+      </tbody>
+    </table>
+    <p>Dans le prototype, un seul profil utilisateur est connecté : le gestionnaire de l’association. Les adhérents sont des données métier, et non des comptes avec identifiant et mot de passe. Ce choix respecte la consigne de ne pas créer une authentification réelle et évite de stocker des identifiants sensibles.</p>
+    <h3>Problème à résoudre</h3>
+    <p>Le responsable doit savoir rapidement combien de personnes sont inscrites, quelles cotisations doivent être relancées, quels événements arrivent et quel est le solde de trésorerie. La navigation doit rester directe et chaque écran doit donner accès aux actions correspondant à son domaine.</p>
+    <h3>Critères de réussite</h3>
+    <ul>
+      <li>Les données initiales se chargent et les erreurs réseau ont un retour visible.</li>
+      <li>Une modification reste présente après actualisation du navigateur.</li>
+      <li>Les liens membre-cotisation restent cohérents après les opérations de suppression.</li>
+      <li>Les parcours essentiels sont réalisables au clavier et sur un écran mobile.</li>
+    </ul>
+    <div class="folio">3 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Analyse · Règles fonctionnelles</div>
+    <h2>3. Règles métier et cas d’utilisation</h2>
+    <h3>Règles retenues</h3>
+    <ol>
+      <li>Chaque membre, cotisation, activité et transaction possède un identifiant unique.</li>
+      <li>Une cotisation référence un membre existant à l’aide de <code>memberId</code>.</li>
+      <li>Un membre ne peut avoir qu’une cotisation par exercice dans le prototype.</li>
+      <li>Un membre lié à une cotisation ne peut pas être supprimé directement ; l’interface explique le blocage.</li>
+      <li>Les suppressions non bloquées demandent confirmation avant de retirer l’enregistrement.</li>
+      <li>Les champs obligatoires, courriels et valeurs numériques sont validés avant enregistrement.</li>
+      <li>Le statut d’une cotisation peut passer de « En attente » à « Payée », et inversement.</li>
+      <li>Les indicateurs sont recalculés depuis les tableaux courants après chaque mise à jour.</li>
+    </ol>
+    <h3>Diagramme de cas d’utilisation</h3>
+    <div class="diagram">                 ┌───────────────────────────────┐
+                 │        Responsable            │
+                 │       de l’association        │
+                 └──────────────┬────────────────┘
+                                │
+       ┌────────────────────────┼────────────────────────┐
+       │                        │                        │
+       ▼                        ▼                        ▼
+  Gérer les membres      Gérer les cotisations    Planifier les activités
+       │                        │                        │
+       ├── Rechercher            ├── Enregistrer paiement ├── Modifier
+       ├── Ajouter / modifier   ├── Repérer les impayés  └── Supprimer
+       └── Exporter              └── Exporter
+                                │
+                                ▼
+                 Saisir recettes et dépenses
+                                │
+                                ▼
+                    Calculer et exporter le bilan</div>
+    <p class="note">Les parcours sont accessibles depuis le menu latéral et les actions contextuelles du tableau de bord.</p>
+    <div class="folio">4 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Conception · Modèle de données</div>
+    <h2>4. Modèle de données et relations</h2>
+    <p>Les données métier sont conservées dans quatre collections JSON. Les enregistrements disposent d’un champ <code>id</code> stable. Les cotisations utilisent une clé étrangère vers un membre ; cette relation permet d’afficher le nom de l’adhérent et d’empêcher une suppression qui rendrait la cotisation orpheline.</p>
+    <div class="diagram">Member
+  id, name, email, phone, role, joinedAt
+  1 ─────────────────────────── 0..*
+                 Due
+  id, memberId, year, amount, dueDate, status, paidDate
+
+Activity
+  id, title, category, description, date, time,
+  location, attendees, status
+
+Transaction
+  id, label, reference, type, category, date, amount</div>
+    <table>
+      <thead><tr><th>Entité</th><th>Identifiant</th><th>Champs métier principaux</th><th>Relation</th></tr></thead>
+      <tbody>
+        <tr><td>Membre</td><td><code>id</code></td><td>Nom, e-mail, téléphone, rôle, date d’adhésion.</td><td>Un membre peut avoir plusieurs cotisations.</td></tr>
+        <tr><td>Cotisation</td><td><code>id</code></td><td>Exercice, montant, échéance, statut, date de paiement.</td><td><code>memberId</code> référence <code>Member.id</code>.</td></tr>
+        <tr><td>Activité</td><td><code>id</code></td><td>Titre, catégorie, date, heure, lieu, participants, état.</td><td>Entité autonome dans la version actuelle.</td></tr>
+        <tr><td>Transaction</td><td><code>id</code></td><td>Libellé, type recette/dépense, catégorie, montant, date.</td><td>Entité autonome dans le journal financier.</td></tr>
+      </tbody>
+    </table>
+    <p>Les dix membres, dix cotisations, quatre activités et huit transactions livrés dans <code>public/data/seed.json</code> sont fictifs. L’e-mail de démonstration utilise le domaine réservé <code>example.fr</code>.</p>
+    <div class="folio">5 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Conception · Écrans</div>
+    <h2>5. Parcours et conception des écrans</h2>
+    <p>L’application est une SPA React. React Router fournit cinq routes, chacune dédiée à une intention claire. Les actions principales sont placées dans l’en-tête de page ; les détails sont accessibles dans des tableaux ou des cartes. Les formulaires s’ouvrent dans une fenêtre modale afin de conserver le contexte de la page.</p>
+    <table>
+      <thead><tr><th>Route</th><th>Contenu central</th><th>Action principale</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code></td><td>Indicateurs, graphique, prochaines activités, opérations récentes et impayés.</td><td>Créer un membre, exporter.</td></tr>
+        <tr><td><code>/membres</code></td><td>Table des adhérents, coordonnées, rôle et date d’adhésion.</td><td>Ajouter, modifier, rechercher, exporter.</td></tr>
+        <tr><td><code>/cotisations</code></td><td>Montants payés / en attente, échéances et total à recouvrer.</td><td>Ajouter, enregistrer un paiement, exporter.</td></tr>
+        <tr><td><code>/activites</code></td><td>Cartes d’événements avec date, lieu, catégorie et capacité.</td><td>Planifier, modifier, supprimer.</td></tr>
+        <tr><td><code>/finances</code></td><td>Recettes, dépenses, solde net et journal des transactions.</td><td>Saisir une opération, exporter le bilan.</td></tr>
+      </tbody>
+    </table>
+    <h3>Principes d’interface</h3>
+    <p>La palette vert doux évoque la coopération et distingue les actions positives. Les badges textuels accompagnés d’une couleur différencient les statuts. Les tableaux peuvent défiler horizontalement sur les petits écrans plutôt que de comprimer les informations. À moins de 820 pixels, la navigation se replie dans un panneau mobile avec bouton d’ouverture et voile de fermeture.</p>
+    <div class="callout"><strong>Accessibilité de base :</strong> libellés de formulaires, titres hiérarchisés, textes de statut, attributs accessibles pour les actions iconographiques et focus visible au clavier.</div>
+    <div class="folio">6 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Réalisation · Architecture React</div>
+    <h2>6. Architecture et choix techniques</h2>
+    <p>Le projet utilise Vite pour le serveur de développement et la compilation, React 18 pour le rendu déclaratif, et React Router pour les changements de route sans rechargement. L’état métier est partagé par Context API, accessible aux écrans via le hook <code>useAssociation</code>.</p>
+    <table>
+      <thead><tr><th>Dossier</th><th>Responsabilité</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/components/</code></td><td>Composants JSX réutilisables, dont le composant d’icône.</td></tr>
+        <tr><td><code>src/pages/</code></td><td>Routes, structure générale et écrans d’association.</td></tr>
+        <tr><td><code>src/services/</code></td><td>Chargement initial par Fetch et sauvegarde locale.</td></tr>
+        <tr><td><code>src/context/</code> et <code>src/hooks/</code></td><td>Partage de l’état et accès contrôlé au contexte.</td></tr>
+        <tr><td><code>src/models/</code></td><td>Classe métier <code>Member</code>, création et règle de courriel unique.</td></tr>
+        <tr><td><code>src/utils/</code> et <code>src/styles/</code></td><td>Formatage commun et styles globaux / applicatifs.</td></tr>
+      </tbody>
+    </table>
+    <h3>État et rendu</h3>
+    <p><code>useState</code> gère les données, le formulaire, la recherche et les messages. Les mises à jour utilisent le spread et <code>map</code>/<code>filter</code> pour créer de nouveaux tableaux, sans mutation. <code>useEffect</code> charge puis sauvegarde les données. <code>useMemo</code> calcule l’index des membres et le filtre de recherche. <code>useRef</code> permet de focaliser le champ de recherche via <code>Ctrl+K</code> ou <code>⌘K</code>. Aucun <code>useCallback</code> n’a été ajouté car aucune optimisation de fonction n’est nécessaire à cette échelle.</p>
+    <p>La classe <code>Member</code> représente les enregistrements membres normalisés et centralise le contrôle d’adresse e-mail en doublon. Les autres entités restent des objets simples car elles n’ont pas de comportement métier propre dans le prototype.</p>
+    <div class="folio">7 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Réalisation · Flux des données</div>
+    <h2>7. Chargement, contexte et persistance</h2>
+    <h3>Au premier chargement</h3>
+    <ol>
+      <li>Le composant de service demande <code>/data/seed.json</code> avec Fetch et <code>async/await</code>.</li>
+      <li>Si une version locale existe, elle est fusionnée avec les données initiales afin de conserver les modifications.</li>
+      <li>Les membres sont reconstruits comme instances de <code>Member</code>, puis l’état global devient disponible dans Context.</li>
+      <li>Pendant l’attente, l’interface présente un écran de chargement.</li>
+    </ol>
+    <h3>Après une action</h3>
+    <p>Les écrans appellent les fonctions de mise à jour de l’état partagé. Une mise à jour React entraîne le rendu des indicateurs et des listes concernés. Un effet sérialise ensuite la nouvelle collection dans <code>localStorage</code>, sous la clé <code>gestion-associative-data</code>. Le rechargement reprend cette collection au lieu de réinitialiser les données de l’utilisateur.</p>
+    <h3>Gestion des erreurs</h3>
+    <p>Une réponse HTTP non réussie ou une panne réseau produit un message explicite. Si une copie locale lisible existe, le service l’utilise comme solution de repli. Si aucune donnée exploitable n’existe, l’application affiche un écran d’erreur avec une action de nouvelle tentative. Une erreur de quota au moment de sauvegarder est signalée à l’utilisateur.</p>
+    <div class="two-col">
+      <div class="box"><h3>Avantage</h3><p>Le prototype fonctionne sans serveur métier et continue à fonctionner hors ligne après le premier chargement.</p></div>
+      <div class="box"><h3>Limite</h3><p>Le stockage est propre au navigateur et n’est ni partagé entre membres ni synchronisé entre appareils.</p></div>
+    </div>
+    <p class="note">La mémoire locale n’est pas chiffrée et ne constitue pas un stockage adapté aux données sensibles : seules les données fictives du jeu de démonstration doivent être utilisées.</p>
+    <div class="folio">8 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Réalisation · Fonctionnalités</div>
+    <h2>8. Opérations et validations métier</h2>
+    <h3>Membres</h3>
+    <p>Le formulaire d’adhésion recueille le nom, l’adresse e-mail, le téléphone, le rôle et la date d’adhésion. Le contrôle métier refuse une adresse déjà attribuée à un autre membre. Les fiches peuvent être modifiées. La suppression est protégée par confirmation et bloquée si des cotisations pointent vers le membre.</p>
+    <h3>Cotisations</h3>
+    <p>Une cotisation doit sélectionner un membre existant et fournir un exercice, un montant et une échéance. Un doublon membre/exercice est refusé. L’action « Enregistrer » passe la cotisation en statut payé et mémorise la date ; le statut peut être inversé. Le tableau rend visibles les impayés et leur somme.</p>
+    <h3>Activités</h3>
+    <p>Une activité décrit un titre, une catégorie, une date, une heure, un lieu, un nombre de participants et un statut. Le formulaire permet les opérations de création et de modification ; la suppression demande confirmation.</p>
+    <h3>Finances</h3>
+    <p>Une transaction indique un libellé, le type recette ou dépense, une catégorie, une date, un montant et une référence optionnelle. Les montants numériques non positifs ne sont pas acceptés. Les lignes sont modifiables ou supprimables après confirmation.</p>
+    <div class="callout"><strong>Rendu des erreurs :</strong> les conflits et suppressions interdites affichent un message utilisateur ; les erreurs de saisie restent dans le formulaire afin de permettre la correction sans perdre les valeurs entrées.</div>
+    <div class="folio">9 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Réalisation · Calculs et exports</div>
+    <h2>9. Indicateurs et exports</h2>
+    <p>Les sommes sont recalculées depuis les enregistrements à l’aide de <code>filter</code> et <code>reduce</code>. Il n’existe pas de valeurs de synthèse figées : une modification de transaction ou de statut de cotisation met à jour l’écran avec l’état React courant.</p>
+    <div class="two-col">
+      <div class="box"><div class="big-number">10</div><p>Membres fictifs dans le jeu initial.</p></div>
+      <div class="box"><div class="big-number">4</div><p>Cotisations en attente initialement.</p></div>
+      <div class="box"><div class="big-number">180 €</div><p>Cotisations payées (6 × 30 €).</p></div>
+      <div class="box"><div class="big-number">120 €</div><p>Montant de cotisations en attente (4 × 30 €).</p></div>
+    </div>
+    <h3>Bilan financier du jeu de démonstration</h3>
+    <table>
+      <thead><tr><th>Calcul</th><th>Montant</th><th>Interprétation</th></tr></thead>
+      <tbody>
+        <tr><td>Somme des recettes</td><td>2 325 €</td><td>Adhésions, subvention, vente solidaire et don.</td></tr>
+        <tr><td>Somme des dépenses</td><td>661 €</td><td>Location, fournitures, assurance et matériel.</td></tr>
+        <tr><td>Solde net</td><td>1 664 €</td><td>Recettes − dépenses.</td></tr>
+      </tbody>
+    </table>
+    <p>Le tableau de bord présente aussi les transactions récentes, les prochaines activités et des cotisations à relancer. Le graphique classe les mouvements par mois et distingue recettes et dépenses.</p>
+    <h3>Exports CSV</h3>
+    <p>Les écrans peuvent exporter les listes de membres, les cotisations, les activités ou les transactions. Les champs sont échappés pour préserver les guillemets, les colonnes sont séparées par un point-virgule et le fichier inclut une marque UTF‑8 afin que les accents soient interprétés correctement par un tableur.</p>
+    <div class="folio">10 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Validation · Tests et résultats</div>
+    <h2>10. Plan et exécution des tests</h2>
+    <p>La validation combine les contrôles de construction/lint et des parcours manuels dans le navigateur. Les tests manuels vérifient le comportement observable du prototype ; ils ne remplacent pas une future suite automatisée d’intégration.</p>
+    <table>
+      <thead><tr><th>Test</th><th>Résultat attendu</th><th>Résultat observé</th></tr></thead>
+      <tbody>
+        <tr><td>Build de production</td><td>Vite compile l’application.</td><td>Réussi : <code>npm run build</code>.</td></tr>
+        <tr><td>Analyse statique</td><td>Aucune erreur ESLint.</td><td>Réussi : <code>npm run lint</code>.</td></tr>
+        <tr><td>Navigation</td><td>Les cinq routes affichent leur titre et contenu.</td><td>Réussi par navigation directe et menu.</td></tr>
+        <tr><td>Ajout / persistance</td><td>Un membre créé reste présent après rechargement.</td><td>Réussi, puis environnement de démo réinitialisé.</td></tr>
+        <tr><td>E-mail doublon</td><td>Enregistrement bloqué avec message explicite.</td><td>Réussi ; formulaire conservé ouvert.</td></tr>
+        <tr><td>Cotisation liée</td><td>Créer, payer ; interdire suppression du membre lié.</td><td>Réussi au parcours navigateur.</td></tr>
+        <tr><td>Responsive</td><td>Pas de débordement à 390 px de largeur.</td><td>Réussi sur les cinq routes.</td></tr>
+      </tbody>
+    </table>
+    <h3>Scénario de test manuel reproductible</h3>
+    <ol>
+      <li>Créer un nouveau membre et vérifier qu’il apparaît dans la liste.</li>
+      <li>Créer sa cotisation pour l’exercice courant, puis la marquer payée.</li>
+      <li>Tenter de supprimer le membre : l’interface doit expliquer le lien bloquant.</li>
+      <li>Recharger la page et vérifier que les enregistrements restent présents.</li>
+      <li>Exporter une liste en CSV et ouvrir le fichier avec un tableur.</li>
+    </ol>
+    <p class="note">Le test sur ordinateur et téléphone doit également être répété sur les appareils réellement utilisés pour la présentation, car le navigateur intégré et la taille d’écran peuvent varier.</p>
+    <div class="folio">11 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Bilan · Limites et évolutions</div>
+    <h2>11. Sécurité, limites et pistes d’évolution</h2>
+    <h3>Confidentialité</h3>
+    <p>Les données du projet sont inventées et aucun renseignement réel ne doit être ajouté. Une application réelle devrait limiter la collecte au nécessaire, définir des rôles et des permissions, sécuriser les communications, mettre en place une politique de sauvegarde et permettre l’effacement des données. Le stockage local est accessible à l’utilisateur du navigateur et ne fournit ni contrôle d’accès ni chiffrement applicatif.</p>
+    <h3>Limites assumées</h3>
+    <ul>
+      <li>Les données sont partagées uniquement dans le navigateur courant.</li>
+      <li>Il n’y a ni compte, ni synchronisation, ni API distante.</li>
+      <li>Le CSV est fourni, mais pas de génération de reçu PDF ou de relance par courriel.</li>
+      <li>Les transactions financières ne sont pas automatiquement créées par le paiement d’une cotisation ; elles se gèrent dans le journal des opérations.</li>
+      <li>Les tests d’interface ont été effectués manuellement et ne tournent pas encore dans une intégration continue.</li>
+    </ul>
+    <h3>Évolutions possibles</h3>
+    <p>Une version ultérieure pourrait connecter une API avec base de données, ajouter des comptes et autorisations, créer une transaction liée à chaque cotisation payée, fournir des filtres par exercice, générer des reçus, et automatiser les tests des formulaires et des règles de relation. Ces extensions ne sont pas requises pour le prototype demandé.</p>
+    <div class="callout"><strong>Conclusion :</strong> l’application couvre les parcours de gestion essentiels du cahier des charges et rend leurs effets visibles immédiatement, tout en explicitant les limites normales d’un prototype côté client.</div>
+    <div class="folio">12 / 13</div>
+  </section>
+
+  <section class="page">
+    <div class="topline">Annexe · Démonstration et références</div>
+    <h2>12. Démonstration et ressources</h2>
+    <h3>Déroulé conseillé (5 à 7 minutes)</h3>
+    <ol>
+      <li>Lancer <code>npm run dev</code>, ouvrir l’adresse Vite et présenter les indicateurs du tableau de bord.</li>
+      <li>Montrer une cotisation en attente et la marquer comme payée.</li>
+      <li>Créer un membre fictif et signaler qu’une adresse déjà utilisée est refusée.</li>
+      <li>Créer une cotisation reliée à ce membre et montrer la protection contre sa suppression prématurée.</li>
+      <li>Présenter une activité, le journal financier et le solde calculé.</li>
+      <li>Exporter les listes, recharger la page pour illustrer la sauvegarde, puis montrer le menu mobile.</li>
+    </ol>
+    <h3>Commandes utiles</h3>
+    <div class="diagram">npm install
+npm run dev
+npm run lint
+npm run build</div>
+    <h3>Références techniques</h3>
+    <ul class="small">
+      <li>React — https://react.dev/ (composants, état, effets, Context et références).</li>
+      <li>Vite — https://vite.dev/ (serveur de développement et build).</li>
+      <li>React Router — https://reactrouter.com/ (routes côté client).</li>
+      <li>MDN Web Docs — https://developer.mozilla.org/ (Fetch API et Web Storage).</li>
+    </ul>
+    <p class="note">Les références décrivent les API utilisées ; les données et le contenu du projet sont produits pour ce prototype pédagogique.</p>
+    <div class="folio">13 / 13</div>
+  </section>
+</body>
+</html>

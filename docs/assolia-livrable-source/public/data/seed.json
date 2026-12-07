@@ -1,0 +1,42 @@
+{
+  "members": [
+    { "id": "mem-001", "name": "Aïcha Mahamat", "email": "aicha.mahamat@example.fr", "phone": "06 12 34 56 70", "role": "Président", "joinedAt": "2023-01-15" },
+    { "id": "mem-002", "name": "Yann Diop", "email": "yann.diop@example.fr", "phone": "06 12 34 56 71", "role": "Trésorier", "joinedAt": "2023-03-08" },
+    { "id": "mem-003", "name": "Nadia Benali", "email": "nadia.benali@example.fr", "phone": "06 12 34 56 72", "role": "Secrétaire", "joinedAt": "2023-05-22" },
+    { "id": "mem-004", "name": "Thomas Moreau", "email": "thomas.moreau@example.fr", "phone": "06 12 34 56 73", "role": "Bénévole", "joinedAt": "2023-09-11" },
+    { "id": "mem-005", "name": "Fatima Diallo", "email": "fatima.diallo@example.fr", "phone": "06 12 34 56 74", "role": "Bénévole", "joinedAt": "2024-01-03" },
+    { "id": "mem-006", "name": "Lucas Bernard", "email": "lucas.bernard@example.fr", "phone": "06 12 34 56 75", "role": "Adhérent", "joinedAt": "2024-04-19" },
+    { "id": "mem-007", "name": "Mariam Hassan", "email": "mariam.hassan@example.fr", "phone": "06 12 34 56 76", "role": "Adhérent", "joinedAt": "2024-08-27" },
+    { "id": "mem-008", "name": "Hugo Petit", "email": "hugo.petit@example.fr", "phone": "06 12 34 56 77", "role": "Adhérent", "joinedAt": "2025-02-14" },
+    { "id": "mem-009", "name": "Inès Traoré", "email": "ines.traore@example.fr", "phone": "06 12 34 56 78", "role": "Bénévole", "joinedAt": "2025-06-05" },
+    { "id": "mem-010", "name": "Karim Lefèvre", "email": "karim.lefevre@example.fr", "phone": "06 12 34 56 79", "role": "Adhérent", "joinedAt": "2025-10-12" }
+  ],
+  "dues": [
+    { "id": "due-001", "memberId": "mem-001", "year": 2026, "amount": 30, "dueDate": "2026-02-01", "status": "Payée", "paidDate": "2026-01-18" },
+    { "id": "due-002", "memberId": "mem-002", "year": 2026, "amount": 30, "dueDate": "2026-02-01", "status": "Payée", "paidDate": "2026-01-23" },
+    { "id": "due-003", "memberId": "mem-003", "year": 2026, "amount": 30, "dueDate": "2026-02-01", "status": "Payée", "paidDate": "2026-02-01" },
+    { "id": "due-004", "memberId": "mem-004", "year": 2026, "amount": 30, "dueDate": "2026-03-01", "status": "En attente", "paidDate": "" },
+    { "id": "due-005", "memberId": "mem-005", "year": 2026, "amount": 30, "dueDate": "2026-03-01", "status": "Payée", "paidDate": "2026-02-17" },
+    { "id": "due-006", "memberId": "mem-006", "year": 2026, "amount": 30, "dueDate": "2026-04-01", "status": "En attente", "paidDate": "" },
+    { "id": "due-007", "memberId": "mem-007", "year": 2026, "amount": 30, "dueDate": "2026-04-01", "status": "Payée", "paidDate": "2026-03-29" },
+    { "id": "due-008", "memberId": "mem-008", "year": 2026, "amount": 30, "dueDate": "2026-05-01", "status": "En attente", "paidDate": "" },
+    { "id": "due-009", "memberId": "mem-009", "year": 2026, "amount": 30, "dueDate": "2026-06-01", "status": "Payée", "paidDate": "2026-05-21" },
+    { "id": "due-010", "memberId": "mem-010", "year": 2026, "amount": 30, "dueDate": "2026-06-01", "status": "En attente", "paidDate": "" }
+  ],
+  "activities": [
+    { "id": "act-001", "title": "Atelier cuisine solidaire", "category": "Atelier", "description": "Un moment convivial pour cuisiner ensemble et partager des recettes de saison.", "date": "2026-12-10", "time": "14:00", "location": "Maison des associations", "attendees": 18, "status": "À venir" },
+    { "id": "act-002", "title": "Collecte de vêtements", "category": "Solidarité", "description": "Collecte et distribution de vêtements chauds pour les familles du quartier.", "date": "2026-12-15", "time": "09:30", "location": "Salle polyvalente", "attendees": 25, "status": "À venir" },
+    { "id": "act-003", "title": "Goûter intergénérationnel", "category": "Rencontre", "description": "Une après-midi de rencontres, de jeux et de gourmandises pour toutes les générations.", "date": "2026-12-20", "time": "15:00", "location": "Centre social des Lilas", "attendees": 32, "status": "À venir" },
+    { "id": "act-004", "title": "Assemblée générale", "category": "Réunion", "description": "Bilan annuel et échanges autour des projets de l’association pour l’année à venir.", "date": "2026-11-18", "time": "18:30", "location": "Maison des associations", "attendees": 21, "status": "Terminée" }
+  ],
+  "transactions": [
+    { "id": "txn-001", "label": "Cotisations annuelles", "reference": "REF-2026-001", "type": "Recette", "category": "Adhésions", "date": "2026-01-23", "amount": 90 },
+    { "id": "txn-002", "label": "Location de salle", "reference": "REF-2026-002", "type": "Dépense", "category": "Événementiel", "date": "2026-02-05", "amount": 180 },
+    { "id": "txn-003", "label": "Subvention municipale", "reference": "REF-2026-003", "type": "Recette", "category": "Subventions", "date": "2026-03-12", "amount": 1200 },
+    { "id": "txn-004", "label": "Fournitures atelier", "reference": "REF-2026-004", "type": "Dépense", "category": "Matériel", "date": "2026-04-08", "amount": 145 },
+    { "id": "txn-005", "label": "Vente solidaire", "reference": "REF-2026-005", "type": "Recette", "category": "Événement", "date": "2026-06-14", "amount": 385 },
+    { "id": "txn-006", "label": "Assurance annuelle", "reference": "REF-2026-006", "type": "Dépense", "category": "Assurance", "date": "2026-08-03", "amount": 240 },
+    { "id": "txn-007", "label": "Don de la fondation", "reference": "REF-2026-007", "type": "Recette", "category": "Dons", "date": "2026-10-19", "amount": 650 },
+    { "id": "txn-008", "label": "Matériel de collecte", "reference": "REF-2026-008", "type": "Dépense", "category": "Matériel", "date": "2026-11-12", "amount": 96 }
+  ]
+}
