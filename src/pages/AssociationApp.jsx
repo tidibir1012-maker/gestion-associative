@@ -1,12 +1,26 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/App.css'
 import Icon from '../components/Icon.jsx'
 import { AssociationContext } from '../context/AssociationContext.jsx'
 import { useAssociation } from '../hooks/useAssociation.js'
 import { Member } from '../models/Member.js'
-import { loadAssociationData, saveAssociationData } from '../services/associationService.js'
+import {
+  getAuthSession,
+  isCloudConfigured,
+  loadAssociationData,
+  loadDemoAssociationData,
+  requestPasswordReset,
+  saveAssociationData,
+  saveDemoAssociationData,
+  signIn,
+  signOut,
+  signUp,
+  subscribeToAssociationData,
+  subscribeToAuthChanges,
+  updatePassword,
+} from '../services/associationService.js'
 import { initials, makeId, money, shortDate } from '../utils/formatters.js'
 const navItems = [
   { to: '/', label: 'Vue d’ensemble', icon: '⌂', end: true },
@@ -18,6 +32,139 @@ const navItems = [
 
 
 function AppShell() {
+  const [session, setSession] = useState(null)
+  const [authLoading, setAuthLoading] = useState(isCloudConfigured)
+  const [authError, setAuthError] = useState('')
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
+
+  useEffect(() => {
+    if (!isCloudConfigured) return undefined
+
+    let active = true
+    const unsubscribe = subscribeToAuthChanges((nextSession, event) => {
+      if (active) {
+        setAuthError('')
+        if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
+        else if (!nextSession) setPasswordRecovery(false)
+        setSession(nextSession)
+        setAuthLoading(false)
+      }
+    })
+
+    getAuthSession()
+      .then((currentSession) => { if (active) setSession(currentSession) })
+      .catch((error) => { if (active) setAuthError(error.message) })
+      .finally(() => { if (active) setAuthLoading(false) })
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
+
+  if (!isCloudConfigured) return <AuthenticatedApp key="demo" user={null} />
+  if (authLoading) return <div className="loading-screen"><div className="brand-mark">a.</div><span>Vérification de la connexion…</span></div>
+  if (authError) return <div className="error-screen"><div className="brand-mark">a.</div><h1>Connexion impossible</h1><p>{authError}</p><button className="button button-primary" onClick={() => window.location.reload()}>Réessayer</button></div>
+  if (passwordRecovery && session) return <PasswordUpdatePage onComplete={() => setPasswordRecovery(false)} />
+  if (!session) return <AuthPage />
+
+  return <AuthenticatedApp key={session.user.id} user={session.user} />
+}
+
+function AuthPage() {
+  const [mode, setMode] = useState('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+    setBusy(true)
+    try {
+      if (mode === 'reset') {
+        await requestPasswordReset(email)
+        setMessage('Un lien de réinitialisation a été envoyé si cette adresse correspond à un compte.')
+      } else if (mode === 'signup') {
+        const { session } = await signUp(email, password)
+        setMessage(session ? 'Compte créé.' : 'Compte créé. Vérifiez votre boîte e-mail pour confirmer votre adresse.')
+      } else {
+        await signIn(email, password)
+      }
+    } catch (submitError) {
+      setError(submitError.message || 'Une erreur est survenue. Réessayez.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const title = mode === 'signup' ? 'Créer un compte' : mode === 'reset' ? 'Réinitialiser le mot de passe' : 'Connexion responsable'
+
+  return (
+    <main className="auth-page">
+      <section className="auth-card">
+        <div className="brand auth-brand"><div className="brand-mark">a.</div><div className="brand-copy"><strong>asso<span>lia</span></strong><small>ESPACE ASSOCIATIF</small></div></div>
+        <div className="eyebrow">GESTION ASSOCIATIVE</div>
+        <h1>{title}</h1>
+        <p className="auth-description">{mode === 'reset' ? 'Recevez un lien sécurisé pour choisir un nouveau mot de passe.' : 'Connectez-vous pour retrouver les données de votre association sur vos appareils.'}</p>
+        <form onSubmit={submit}>
+          <label className="form-field"><span>Adresse e-mail</span><input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+          {mode !== 'reset' && <label className="form-field"><span>Mot de passe</span><input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength="8" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+          {error && <div className="form-error" role="alert">{error}</div>}
+          {message && <div className="auth-message" role="status">{message}</div>}
+          <button className="button button-primary auth-submit" type="submit" disabled={busy}>{busy ? 'Veuillez patienter…' : mode === 'signup' ? 'Créer mon compte' : mode === 'reset' ? 'Envoyer le lien' : 'Se connecter'}</button>
+        </form>
+        <div className="auth-links">
+          {mode === 'login' && <button type="button" onClick={() => { setMode('reset'); setError(''); setMessage('') }}>Mot de passe oublié ?</button>}
+          {mode !== 'login' && <button type="button" onClick={() => { setMode('login'); setError(''); setMessage('') }}>Retour à la connexion</button>}
+          {mode === 'login' && <button type="button" onClick={() => { setMode('signup'); setError(''); setMessage('') }}>Créer un compte responsable</button>}
+        </div>
+        {mode === 'signup' && <p className="auth-footnote">Chaque compte dispose de son propre espace associatif.</p>}
+      </section>
+    </main>
+  )
+}
+
+function PasswordUpdatePage({ onComplete }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      await updatePassword(password)
+      onComplete()
+    } catch (submitError) {
+      setError(submitError.message || 'Impossible de modifier le mot de passe.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <section className="auth-card">
+        <div className="brand auth-brand"><div className="brand-mark">a.</div><div className="brand-copy"><strong>asso<span>lia</span></strong><small>ESPACE ASSOCIATIF</small></div></div>
+        <div className="eyebrow">SÉCURITÉ DU COMPTE</div>
+        <h1>Nouveau mot de passe</h1>
+        <p className="auth-description">Choisissez un mot de passe d’au moins 8 caractères.</p>
+        <form onSubmit={submit}>
+          <label className="form-field"><span>Nouveau mot de passe</span><input type="password" autoComplete="new-password" minLength="8" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+          {error && <div className="form-error" role="alert">{error}</div>}
+          <button className="button button-primary auth-submit" type="submit" disabled={busy}>{busy ? 'Veuillez patienter…' : 'Modifier le mot de passe'}</button>
+        </form>
+      </section>
+    </main>
+  )
+}
+
+function AuthenticatedApp({ user }) {
   const [data, setData] = useState({ members: [], dues: [], activities: [], transactions: [] })
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -25,25 +172,69 @@ function AppShell() {
   const [modal, setModal] = useState(null)
   const [toast, setToast] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
+  const [syncStatus, setSyncStatus] = useState('Synchronisé')
   const searchInputRef = useRef(null)
+  const latestDataRef = useRef(data)
+  const skipRemoteSaveRef = useRef(false)
   const location = useLocation()
   const navigate = useNavigate()
 
-  useEffect(() => {
-    let active = true
-    loadAssociationData()
-      .then((loadedData) => { if (active) setData(loadedData) })
-      .catch((error) => { if (active) setLoadError(error.message) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+  const updateData = useCallback((updater) => {
+    setData((current) => {
+      const next = typeof updater === 'function' ? updater(current) : updater
+      latestDataRef.current = next
+      return next
+    })
   }, [])
 
   useEffect(() => {
-    if (!loading && !loadError) {
-      try { saveAssociationData(data) }
-      catch { setToast('Sauvegarde locale impossible : espace de stockage indisponible.') }
+    let active = true
+    const loadData = user ? loadAssociationData(user.id) : loadDemoAssociationData()
+    loadData
+      .then((loadedData) => {
+        if (active) {
+          latestDataRef.current = loadedData
+          setData(loadedData)
+        }
+      })
+      .catch((error) => { if (active) setLoadError(error.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [user])
+
+  useEffect(() => {
+    if (loading || loadError) return undefined
+    if (skipRemoteSaveRef.current) {
+      skipRemoteSaveRef.current = false
+      return undefined
     }
-  }, [data, loading, loadError])
+
+    setSyncStatus(user ? 'Enregistrement…' : 'Enregistré sur cet appareil')
+    const timer = window.setTimeout(() => {
+      Promise.resolve()
+        .then(() => user ? saveAssociationData(user.id, data) : saveDemoAssociationData(data))
+        .then(() => setSyncStatus(user ? 'Synchronisé' : 'Enregistré sur cet appareil'))
+        .catch((error) => {
+          setSyncStatus('Erreur de sauvegarde')
+          setToast(`Sauvegarde impossible : ${error.message}`)
+        })
+    }, user ? 400 : 0)
+    return () => window.clearTimeout(timer)
+  }, [data, loading, loadError, user])
+
+  useEffect(() => {
+    if (!user || loading) return undefined
+    return subscribeToAssociationData(user.id, (remoteData) => {
+      if (JSON.stringify(latestDataRef.current) !== JSON.stringify(remoteData)) {
+        skipRemoteSaveRef.current = true
+        latestDataRef.current = remoteData
+        setData(remoteData)
+      }
+    }, (error) => {
+      setSyncStatus('Synchronisation interrompue')
+      setToast(`Synchronisation interrompue : ${error.message}`)
+    })
+  }, [loading, user])
 
   useEffect(() => {
     function focusSearch(event) {
@@ -75,7 +266,7 @@ function AppShell() {
     const key = { member: 'members', due: 'dues', activity: 'activities', transaction: 'transactions' }[type]
     const record = { ...values, id: item?.id || makeId() }
     const savedRecord = type === 'member' ? new Member(record) : record
-    setData((current) => ({ ...current, [key]: item ? current[key].map((row) => row.id === item.id ? savedRecord : row) : [savedRecord, ...current[key]] }))
+    updateData((current) => ({ ...current, [key]: item ? current[key].map((row) => row.id === item.id ? savedRecord : row) : [savedRecord, ...current[key]] }))
     setModal(null)
     setToast(item ? 'Modification enregistrée.' : 'Enregistrement ajouté avec succès.')
     return true
@@ -88,7 +279,7 @@ function AppShell() {
       return
     }
     if (!window.confirm(`Supprimer « ${item.name || item.label || item.title} » ? Cette action est définitive.`)) return
-    setData((current) => ({ ...current, [key]: current[key].filter((row) => row.id !== item.id) }))
+    updateData((current) => ({ ...current, [key]: current[key].filter((row) => row.id !== item.id) }))
     setToast('Enregistrement supprimé.')
   }
 
@@ -104,7 +295,15 @@ function AppShell() {
   }
 
   const pageProps = { membersById, filteredMembers, query, setQuery, openForm, removeItem, exportRows, setToast }
-  const associationValue = { data, setData, ...pageProps }
+  const associationValue = { data, setData: updateData, ...pageProps }
+
+  async function handleSignOut() {
+    try {
+      await signOut()
+    } catch (error) {
+      setToast(`Déconnexion impossible : ${error.message}`)
+    }
+  }
 
   if (loading) return <div className="loading-screen"><div className="brand-mark">a.</div><span>Chargement de votre espace…</span></div>
   if (loadError) return <div className="error-screen"><div className="brand-mark">a.</div><h1>Impossible d’ouvrir l’espace</h1><p>{loadError}</p><button className="button button-primary" onClick={() => window.location.reload()}>Réessayer</button></div>
@@ -120,12 +319,12 @@ function AppShell() {
           <div className="nav-group-label">MENU PRINCIPAL</div>
           {navItems.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `nav-link ${isActive ? 'nav-active' : ''}`} onClick={() => setMobileNav(false)}><span className="nav-icon">{item.icon}</span>{item.label}{item.to === '/cotisations' && data.dues.filter((due) => due.status === 'En attente').length > 0 && <span className="nav-count">{data.dues.filter((due) => due.status === 'En attente').length}</span>}</NavLink>)}
         </nav>
-        <div className="sidebar-bottom"><div className="help-card"><div className="help-icon">?</div><strong>Besoin d’aide ?</strong><p>Notre équipe est là pour vous accompagner.</p><button onClick={() => setToast('Contactez-nous à bonjour@assolia.fr')}>Contacter le support <Icon name="arrow" /></button></div><div className="profile"><div className="profile-avatar">MT</div><div className="profile-info"><strong>Mahamat M. Tidibir</strong><small>Administrateur</small></div><button className="profile-menu" aria-label="Options du profil" onClick={() => setToast('Connecté en tant qu’administrateur')}>···</button></div></div>
+        <div className="sidebar-bottom"><div className="help-card"><div className="help-icon">?</div><strong>Besoin d’aide ?</strong><p>Notre équipe est là pour vous accompagner.</p><button onClick={() => setToast('Contactez-nous à bonjour@assolia.fr')}>Contacter le support <Icon name="arrow" /></button></div><div className="profile"><div className="profile-avatar">{user ? initials(user.email) : 'D'}</div><div className="profile-info"><strong>{user?.email || 'Mode démonstration'}</strong><small>{user ? syncStatus : 'Données locales'}</small></div><button className="profile-menu" aria-label={user ? 'Se déconnecter' : 'État du mode démonstration'} onClick={user ? handleSignOut : () => setToast('Les données de démonstration restent sur cet appareil.')}>{user ? '↪' : '···'}</button></div></div>
       </aside>
       <main className="main-content">
         <header className="topbar"><button className="mobile-menu" aria-label="Ouvrir le menu" onClick={() => setMobileNav(true)}><Icon name="menu" /></button><div className="breadcrumb">Espace association <span>/</span> <strong>{activeLabel}</strong></div><div className="topbar-actions"><label className="search-box"><Icon name="search" /><input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un membre..." aria-label="Rechercher un membre" /><kbd>⌘ K</kbd></label><button className="icon-button notification-button" aria-label="Notifications" onClick={() => navigate('/cotisations')}><span className="notification-dot" />♧</button><div className="topbar-avatar">MT</div></div></header>
         {toast && <div role="status" className="toast"><span className="toast-check"><Icon name="check" /></span>{toast}<button aria-label="Fermer le message" onClick={() => setToast('')}><Icon name="close" /></button></div>}
-        <AssociationContext.Provider value={associationValue}><div className="page-container"><Routes>
+        <AssociationContext.Provider value={associationValue}><div className="page-container">{!user && <div className="demo-notice" role="status"><strong>Mode démonstration</strong> — les données sont enregistrées uniquement sur cet appareil. <a href="https://github.com/tidibir1012-maker/gestion-associative#activer-les-comptes-et-la-synchronisation-en-ligne">Consultez le guide</a> pour activer la connexion et la synchronisation entre appareils.</div>}<Routes>
           <Route path="/" element={<Dashboard {...pageProps} />} />
           <Route path="/membres" element={<MembersPage {...pageProps} />} />
           <Route path="/cotisations" element={<DuesPage {...pageProps} />} />
